@@ -1,0 +1,15 @@
+# —— 敏感与密钥（严禁提交）——
+.mcp.json
+.env
+**/.env
+.claude/.env
+**/.figma_token
+**/*.pem
+**/*.key
+# —— 依赖与缓存 ——
+node_modules/
+.pnpm-store/
+# —— 系统 / 编辑器 ——
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>工作台 - 管理系统</title>
+<style>
+:root{--color-primary:#00A870;--color-primary-dark:#00965f;--color-primary-light:#E8F8F2;--color-success:#00A870;--color-warning:#D48806;--color-error:#F5222D;--color-error-bg:#FFF1F0;--color-error-border:#FFCCC7;--color-info:#1890FF;--color-text-primary:#1D2129;--color-text-secondary:#4E5969;--color-text-tertiary:#868C9B;--color-text-disabled:#C9CDD4;--color-border:#D9DBE0;--color-border-light:#F2F2F5;--color-bg-base:#F5F7FA;--color-bg-card:#FFFFFF;--color-bg-table-header:#FAFBFC;--color-bg-hover:#FAFBFC;--color-bg-selected:#E8F8F2;--color-tab-active:#E8F8F2;--color-tab-inactive:#F3F7F5;--sidebar-width:220px;--topbar-height:56px;--radius-card:4px;--radius-button:4px;--radius-checkbox:2px;--shadow-card:none;--font-family:"Inter","PingFang SC",-apple-system,"Microsoft YaHei",sans-serif;--font-size-base:14px;--font-size-sm:12px;--font-size-lg:16px;--font-size-xl:20px;--font-size-2xl:24px;--font-size-3xl:32px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-family);font-size:var(--font-size-base);color:var(--color-text-primary);background:var(--color-bg-base);line-height:1.5715}
+a{text-decoration:none;color:inherit}
+.sidebar{width:var(--sidebar-width);position:fixed;left:0;top:0;bottom:0;background:#FFFFFF;border-right:1px solid #F2F2F5;display:flex;flex-direction:column;z-index:100}
+.sidebar-logo{height:56px;display:flex;align-items:center;padding:0 16px;gap:12px}
+.sidebar-logo-icon{width:32px;height:32px;background:#00A870;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff}
+.sidebar-logo-text{font-size:14px;font-weight:700;color:#1D2129}
+.sidebar-logo-sub{font-size:10px;color:#868C9B;font-weight:400}
+.sidebar-menu{flex:1;padding:8px 0;overflow-y:auto}
+.sidebar-menu-group-label{padding:16px 20px 4px;font-size:12px;color:#868C9B;letter-spacing:.5px}
+.sidebar-menu-item{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;color:#1D2129;cursor:pointer;font-size:14px;font-weight:500;transition:background .15s ease;border-right:2px solid transparent}
+.sidebar-menu-item:hover{background:#FAFBFC}
+.sidebar-menu-item.active{background:#E8F8F2;font-weight:500}
+.sidebar-menu-item-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.main-area{flex:1;margin-left:var(--sidebar-width);display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--topbar-height);background:var(--color-bg-card);border-bottom:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.breadcrumb{display:flex;align-items:center;gap:8px}
+.breadcrumb a{color:var(--color-text-tertiary)}
+.breadcrumb a:hover{color:var(--color-primary)}
+.breadcrumb .separator{color:var(--color-text-disabled)}
+.breadcrumb .current{color:var(--color-text-primary)}
+.topbar-right{display:flex;align-items:center;gap:20px}
+.notification-btn{position:relative;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;transition:background .15s ease}
+.notification-btn:hover{background:var(--color-bg-hover)}
+.notification-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--color-error);border-radius:50%;border:2px solid #fff}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--font-size-sm);cursor:pointer;font-weight:500}
+.content{flex:1;padding:24px}
+.page-title{font-size:var(--font-size-xl);font-weight:600;margin-bottom:24px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:24px}
+.stat-card{background:var(--color-bg-card);border-radius:var(--radius-card);padding:24px;box-shadow:var(--shadow-card);transition:box-shadow .25s ease}
+.stat-card:hover{border-color:var(--color-border)}
+.stat-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.stat-card-icon{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.stat-card-icon.green{background:var(--color-primary-light);color:var(--color-primary)}
+.stat-card-icon.blue{background:#E6F7FF;color:var(--color-info)}
+.stat-card-icon.orange{background:#FFF7E6;color:var(--color-warning)}
+.stat-card-icon.red{background:#FFF1F0;color:var(--color-error)}
+.stat-card-label{font-size:var(--font-size-base);color:var(--color-text-secondary)}
+.stat-card-value{font-size:var(--font-size-3xl);font-weight:600;color:var(--color-text-primary);margin-bottom:8px}
+.stat-card-trend{font-size:var(--font-size-sm);display:flex;align-items:center;gap:4px}
+.stat-card-trend.up{color:var(--color-success)}
+.stat-card-trend.down{color:var(--color-error)}
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-bottom:24px}
+.card{background:var(--color-bg-card);border-radius:var(--radius-card);box-shadow:var(--shadow-card);margin-bottom:24px}
+.card-header{padding:20px 24px;border-bottom:1px solid var(--color-border-light);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:var(--font-size-lg);font-weight:600}
+.card-body{padding:24px}
+.chart-placeholder{height:320px;background:var(--color-bg-table-header);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary);font-size:var(--font-size-base)}
+.timeline{list-style:none}
+.timeline-item{display:flex;gap:16px;padding-bottom:20px;position:relative}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item::before{content:'';position:absolute;left:7px;top:28px;bottom:0;width:1px;background:var(--color-border)}
+.timeline-item:last-child::before{display:none}
+.timeline-dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--color-primary);background:#fff;flex-shrink:0;margin-top:4px;z-index:1}
+.timeline-content{flex:1}
+.timeline-title{font-size:var(--font-size-base);color:var(--color-text-primary);margin-bottom:4px}
+.timeline-time{font-size:var(--font-size-sm);color:var(--color-text-tertiary)}
+</style>
+</head>
+<body>
+<div class="sidebar">
+<div class="sidebar-logo"><div class="sidebar-logo-icon">A</div><span class="sidebar-logo-text">管理系统</span></div>
+<nav class="sidebar-menu">
+<div class="sidebar-menu-group-label">概览</div>
+<a class="sidebar-menu-item active"><span class="sidebar-menu-item-icon">M</span>工作台</a>
+<div class="sidebar-menu-group-label">管理</div>
+<a class="sidebar-menu-item"><span class="sidebar-menu-item-icon">O</span>机构管理</a>
+<a class="sidebar-menu-item"><span class="sidebar-menu-item-icon">U</span>用户管理</a>
+<a class="sidebar-menu-item"><span class="sidebar-menu-item-icon">R</span>角色管理</a>
+<div class="sidebar-menu-group-label">系统</div>
+<a class="sidebar-menu-item"><span class="sidebar-menu-item-icon">S</span>系统设置</a>
+<a class="sidebar-menu-item"><span class="sidebar-menu-item-icon">L</span>操作日志</a>
+</nav>
+</div>
+<div class="main-area">
+<div class="topbar">
+<div class="breadcrumb"><a>首页</a><span class="separator">/</span><span class="current">工作台</span></div>
+<div class="topbar-right">
+<div class="notification-btn">&#128276;<div class="notification-badge"></div></div>
+<div class="user-avatar">管</div>
+</div>
+</div>
+<div class="content">
+<h1 class="page-title">工作台</h1>
+<div class="stat-grid">
+<div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">总机构数</span><div class="stat-card-icon green">&#128230;</div></div><div class="stat-card-value">1,286</div><div class="stat-card-trend up">&#8593; 12% vs 上周</div></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">活跃用户</span><div class="stat-card-icon blue">&#128100;</div></div><div class="stat-card-value">8,452</div><div class="stat-card-trend up">&#8593; 8% vs 上周</div></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">待处理工单</span><div class="stat-card-icon orange">&#128203;</div></div><div class="stat-card-value">36</div><div class="stat-card-trend down">&#8595; 5% vs 上周</div></div>
+<div class="stat-card"><div class="stat-card-top"><span class="stat-card-label">异常告警</span><div class="stat-card-icon red">&#9888;</div></div><div class="stat-card-value">7</div><div class="stat-card-trend up">&#8593; 2% vs 上周</div></div>
+</div>
+<div class="chart-row">
+<div class="card"><div class="card-header"><h3>访问趋势</h3></div><div class="card-body"><div class="chart-placeholder">图表区域 (接入 ECharts/Chart.js 后替换)</div></div></div>
+<div class="card"><div class="card-header"><h3>最近活动</h3></div><div class="card-body"><ul class="timeline">
+<li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">管理员 张三 新增了机构「深圳科技有限公司」</div><div class="timeline-time">2026-08-09 09:30</div></div></li>
+<li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">用户 李四 更新了角色权限</div><div class="timeline-time">2026-08-09 08:15</div></div></li>
+<li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">系统自动完成数据备份</div><div class="timeline-time">2026-08-08 23:00</div></div></li>
+<li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-title">管理员 王五 审核通过 3 条机构申请</div><div class="timeline-time">2026-08-08 16:42</div></div></li>
+</ul></div></div>
+</div>
+</div>
+</div>
+</body>
+</html>
